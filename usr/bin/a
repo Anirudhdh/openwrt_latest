@@ -76,7 +76,7 @@ case $ans1 in
        A|a)
 if	[[ "$WG0TOWG1_TABLE_RULE_STATE" == "Not Ext" ]]; then
     ip route add default dev wg1 table $WG0TOWG1_TABLE scope link
-elif 	[[ "$WG0TOWG1_TABLE_RULE_STATE" == "TUNNELED TO WG1" ]]; then
+elif 	[[ "$WG0TOWG1_TABLE_RULE_STATE" == "Ext" ]]; then
     ip route del default dev wg1 table $WG0TOWG1_TABLE scope link
 fi
 
