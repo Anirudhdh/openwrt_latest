@@ -3,6 +3,7 @@
 #
 
 100	wg0towg1_table
+
 128	prelocal
 255	local
 254	main

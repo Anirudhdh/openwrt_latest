@@ -1,0 +1,1 @@
+ifdown wg1;nping --udp --count 1 --data-length 16 --source-port 52355 --dest-port 52355 150.241.123.99;ifup wg1
