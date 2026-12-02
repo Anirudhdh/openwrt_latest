@@ -25,7 +25,7 @@ __EOF__
 source /root/.profile
 ```
 
-Установить правильное время в /etc/profile/system и перезагрузиться:
+Установить правильное время в /etc/config/system и перезагрузиться:
 
 ```shell
 option hostname 'UF0'
@@ -210,83 +210,6 @@ service mwan3 stop
 service mwan3 disable
 ```
 
-Установка и настройка EAP-TLS WIFI с Freeradius.
-
-Install the FreeRADIUS packages:
-
-```bash
-opkg install freeradius3-default freeradius3-utils
-```
-
-```bash
-openssl ecparam -out ecca.param -name secp384r1
-openssl req -nodes -newkey ec:ecca.param -days 3650 -x509 -sha256 -keyout ecca.key -out ecca.crt
-Common Name (e.g. server FQDN or YOUR name) []:routerca
-openssl req -nodes -newkey ec:ecca.crt -days 3650 -sha256 -keyout serverec.key -out serverec.csr
-Common Name (e.g. server FQDN or YOUR name) []:serverec
-
-
-mkdir ./demoCA/
-mkdir ./demoCA/newcerts
-touch ./demoCA/index.txt
-echo 01 > ./demoCA/serial
-
-openssl ca -extensions v3_ca -days 3650 -out serverec.crt -in serverec.csr -cert ecca.crt -keyfile ecca.key
-cat ecca.crt ecca.key > ca.pem
-cat serverec.crt serverec.key > server.pem
-
-
-openssl req -nodes -newkey ec:ecca.crt -days 3650 -sha256 -keyout mimi.key -out mimi.csr
-Common Name (e.g. server FQDN or YOUR name) []:mimi
-
-
-openssl ca -extensions v3_ca -days 3650 -out mimi.crt -in mimi.csr -cert ecca.crt -keyfile ecca.key
-openssl pkcs12 -export -in mimi.crt -inkey mimi.key -out mimi.p12 -certfile ecca.crt
-Enter Export Password:qwegflj0gwwg(htg209has09ghj02h09h2g
-
-Don't forget to copy your self-signed ecca.crt file to your different clients that need a client certificate to authenticate.
-ecca.crt только серт, без приватного ключа
-
-/etc/freeradius3/mods-enabled/eap
-
-default_eap_type = tls
-ecdh_curve = "secp384r1" (!)
-
-#my: section: eap {
-#my: comment out 'md5' section
-#	md5 {
-#	}
-#
-#my: comment out 'leap' section
-#	leap {
-#	}
-#
-#my: comment out 'gtc' section
-#	gtc {
-#	...
-#	}
-#my: comment out 'EAP-TTLS' section
-#	ttls {
-#	...
-#	}
-#my: comment out 'EAP-PEAP' section
-#	peap {
-#	...
-#	}
-#my: comment out 'EAP-MSCHAPv2' section
-#	mschapv2 {
-#	...
-#	}	
-
-/etc/freeradius3/clients.conf
-client localhost {
-	. . . 
-	ipaddr = 127.0.0.1
-	secret = "jJdDjtCjgkfjfj11"
-```
-
-
-
 ***Tips & Tricks***:
 
 Передать файл на хост:
@@ -362,6 +285,26 @@ ssh-copy-id -f -i authkey.pub root@10.0.0.1
 nping --udp --count 1 --data-length 16 --source-port 35464 --dest-port 52345 150.241.116.115;ifup wg1
 ```
 
-```
+```sh
 option listen_port              '52345'
 ```
+
+Сохроняем сохранения:
+
+``````
+tar cf openwrt.2026.12.1.tar.gz /etc/config/30-wg0towg1.sh /etc/config/alt_confs /etc/config/dhcp /etc/config/firewall /etc/config/fstab /etc/config/network /etc/config/system /etc/config/wg_Start_DE_Xorek /etc/config/wireless /etc/config/xray /etc/iproute2/rt_tables /usr/bin/a
+``````
+
+Проверка подключений к Wifi:
+
+```sh
+uci set wireless.radio0.log_level='1'
+uci commit wireless
+wifi reload
+```
+
+```sh
+EXCEPTIONS="(Preparing interface)|(BSSID of first interface changed)|(68:87:1c:ef:7c:e2|aa:01:bb:02:cc:03|d4:43:0e:30:91:b2|24:52:6a:fd:37:17)"
+logread | grep -vE "$EXCEPTIONS"| grep -oE '([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}'|uniq
+```
+
