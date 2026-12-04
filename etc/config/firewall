@@ -3,7 +3,6 @@ config defaults
         option input            REJECT
         option output           ACCEPT
         option forward          REJECT
-       option disable_ipv6     1
 
 config zone
         option name             lan
@@ -48,6 +47,7 @@ config forwarding
 	option name 'FROM-LAN-INTO-VPSWG'
 	option src 'lan'
 	option dest 'wire1'
+	option enabled '1'
 
 config forwarding
 	option name 'FROM-VPSWG-INTO-LAN'
@@ -59,11 +59,13 @@ config forwarding
 	option name 'FROM-ROUTERWG-INTO-LAN'
 	option src 'wire0'
 	option dest 'lan'
+	option enabled '1'
 
 config forwarding
-	option name 'FROM-ROUTERWG-INTO-VPSWG'
-	option src 'wire0'
-	option dest 'wire1'
+        option name 'FROM-LAN-INTO-ROUTERWG'
+        option src 'lan'
+        option dest 'wire0'
+	option enabled '1'
 
 config rule 'Allow_Ssh_Wan'
 	option name 'Allow-Ssh-Wan'

@@ -87,11 +87,13 @@ show_menu
         
          B|b)
 if	[[ "$PC_LOCAL_IP_RULE_STATE" == "DIRECT INTERNET" ]]; then
-    ip rule add from $PC_LOCAL_IP table $WG0TOWG1_TABLE
+    ip rule add priority 102 from $PC_LOCAL_IP table $WG0TOWG1_TABLE
+    ip rule add priority 101 from $PC_LOCAL_IP to 100.100.1.1/24 lookup main
     if ! nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $PC_LOCAL_IP tcp" ; then nft add chain inet fw4 dstnat_lan { ip saddr $PC_LOCAL_IP tcp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; } ; fi
     if ! nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $PC_LOCAL_IP udp" ; then nft add chain inet fw4 dstnat_lan { ip saddr $PC_LOCAL_IP udp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; } ; fi
 elif 	[[ "$PC_LOCAL_IP_RULE_STATE" == "TUNNELED TO WG1" ]]; then
     ip rule del from $PC_LOCAL_IP table $WG0TOWG1_TABLE
+    ip rule del from $PC_LOCAL_IP to 100.100.1.1/24 lookup main
     HANDLE_TCP=$(nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $PC_LOCAL_IP tcp" | sed -n 's/.*handle \([0-9]*\).*/\1/p')
     HANDLE_UDP=$(nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $PC_LOCAL_IP udp" | sed -n 's/.*handle \([0-9]*\).*/\1/p') 
     nft delete rule inet fw4 dstnat_lan handle $HANDLE_TCP
@@ -106,11 +108,13 @@ show_menu
          
          C|c)
 if	[[ "$MOTOROLA_WIFI_IP_RULE_STATE" == "DIRECT INTERNET" ]]; then
-    ip rule add from $MOTOROLA_WIFI_IP table $WG0TOWG1_TABLE
+    ip rule add priority 104 from $MOTOROLA_WIFI_IP table $WG0TOWG1_TABLE
+    ip rule add priority 103 from $MOTOROLA_WIFI_IP to 100.100.1.1/24 lookup main
     if ! nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $MOTOROLA_WIFI_IP tcp" ; then nft add chain inet fw4 dstnat_lan { ip saddr $MOTOROLA_WIFI_IP tcp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; } ; fi
     if ! nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $MOTOROLA_WIFI_IP udp" ; then nft add chain inet fw4 dstnat_lan { ip saddr $MOTOROLA_WIFI_IP udp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; } ; fi
 elif 	[[ "$MOTOROLA_WIFI_IP_RULE_STATE" == "TUNNELED TO WG1" ]]; then
     ip rule del from $MOTOROLA_WIFI_IP table $WG0TOWG1_TABLE
+    ip rule del priority 103 from $MOTOROLA_WIFI_IP to 100.100.1.1/24 lookup main
     HANDLE_TCP=$(nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $MOTOROLA_WIFI_IP tcp" | sed -n 's/.*handle \([0-9]*\).*/\1/p')
     HANDLE_UDP=$(nft -a list chain inet fw4 dstnat_lan | grep "ip saddr $MOTOROLA_WIFI_IP udp" | sed -n 's/.*handle \([0-9]*\).*/\1/p') 
     nft delete rule inet fw4 dstnat_lan handle $HANDLE_TCP
@@ -125,7 +129,7 @@ show_menu
          
          D|d)
 if	[[ "$MOTOROLA_LTE_IP_RULE_STATE" == "DIRECT INTERNET" ]]; then
-    ip rule add from $MOTOROLA_LTE_IP table $WG0TOWG1_TABLE
+    ip rule add priority 106 from $MOTOROLA_LTE_IP table $WG0TOWG1_TABLE
 #    nft add chain inet fw4 dstnat_lan { ip saddr $MOTOROLA_LTE_IP tcp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; ip saddr $MOTOROLA_LTE_IP udp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; }
 elif 	[[ "$MOTOROLA_LTE_IP_RULE_STATE" == "TUNNELED TO WG1" ]]; then
     ip rule del from $MOTOROLA_LTE_IP table $WG0TOWG1_TABLE
@@ -144,7 +148,7 @@ show_menu
          
          E|e)
 if	[[ "$IPHONE_LTE_IP_RULE_STATE" == "DIRECT INTERNET" ]]; then
-    ip rule add from $IPHONE_LTE_IP table $WG0TOWG1_TABLE
+    ip rule add priority 108 from $IPHONE_LTE_IP table $WG0TOWG1_TABLE
 #    nft add chain inet fw4 dstnat_lan { ip saddr $IPHONE_LTE_IP tcp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; ip saddr $IPHONE_LTE_IP udp dport 53 counter packets 0 bytes 0 dnat ip to 100.100.0.2:53 \; }
 elif 	[[ "$IPHONE_LTE_IP_RULE_STATE" == "TUNNELED TO WG1" ]]; then
     ip rule del from $IPHONE_LTE_IP table $WG0TOWG1_TABLE
@@ -163,7 +167,7 @@ show_menu
          
          F|f)
 if	[[ "$MOTOROLA_LTE_IP_RTLR_STATE" == "ACCESS TO THE LOC: NO" ]]; then
-    ip rule add from $MOTOROLA_LTE_IP to 10.0.0.1/24 lookup main
+    ip rule add priority 105 from $MOTOROLA_LTE_IP to 10.0.0.1/24 lookup main
 elif 	[[ "$MOTOROLA_LTE_IP_RTLR_STATE" == "ACCESS TO THE LOC: YES" ]]; then
     ip rule del from $MOTOROLA_LTE_IP to 10.0.0.1/24 lookup main
 fi
@@ -175,7 +179,7 @@ show_menu
         
         G|g)
 if	[[ "$IPHONE_LTE_IP_RTLR_STATE" == "ACCESS TO THE LOC: NO" ]]; then
-    ip rule add from $IPHONE_LTE_IP to 10.0.0.1/24 lookup main
+    ip rule add priority 107 from $IPHONE_LTE_IP to 10.0.0.1/24 lookup main
 elif 	[[ "$IPHONE_LTE_IP_RTLR_STATE" == "ACCESS TO THE LOC: YES" ]]; then
     ip rule del from $IPHONE_LTE_IP to 10.0.0.1/24 lookup main
 fi
