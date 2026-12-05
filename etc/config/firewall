@@ -85,7 +85,7 @@ config rule 'Allow_Ssh_Wan'
 	option src 'wan'
 	option dest_port '52215'
 	option target 'ACCEPT'
-	option enabled '0'
+	option enabled '1'
 
 config redirect 'FORCE_DNS_TO_WG1_DNS_P'
         option name 'FORCE-DNS-TO-WG1-DNS_P'
